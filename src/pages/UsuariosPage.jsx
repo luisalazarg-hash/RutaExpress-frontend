@@ -11,6 +11,8 @@ export function UsuariosPage() {
 
     const [mostrarFormulario, setMostrarFormulario] = useState(false)
     const [nuevoUsuario, setNuevoUsuario] = useState({ nombre: '', email: '', rol: 'CLIENTE', empresaId: null })
+    const [usuarioEditando, setUsuarioEditando] = useState(null)
+    const [datosEdicion, setDatosEdicion] = useState({ nombre: '', email: '' })
     const [empresas, setEmpresas] = useState([])
 
     async function cargarUsuarios() {
@@ -31,19 +33,24 @@ export function UsuariosPage() {
         }
     }
 
-    async function cambiarRol(id, rol) {
+    async function actualizarEstado(id, estado) {
         try {
             const account = instance.getActiveAccount() ?? accounts[0]
-            await createApiClient(instance, account)(`/api/usuarios/${id}/rol`, {
+            await createApiClient(instance, account)(`/api/usuarios/${id}/estado`, {
                 method: 'PATCH',
-                body: JSON.stringify({ rol, empresaId: null }),
+                body: JSON.stringify({ estado }),
             })
-
             await cargarUsuarios()
         } catch (error) {
             console.error(error)
             alert(error.message)
         }
+    }
+
+    function editarUsuario(usuario) {
+        setUsuarioEditando(usuario.id)
+        setDatosEdicion({ nombre: usuario.nombre, email: usuario.email })
+        setMostrarFormulario(false)
     }
 
     useEffect(() => {
@@ -89,6 +96,21 @@ export function UsuariosPage() {
         }
     }
 
+    async function guardarEdicion(e) {
+        e.preventDefault()
+        try {
+            const account = instance.getActiveAccount() ?? accounts[0]
+            await createApiClient(instance, account)(`/api/usuarios/${usuarioEditando}`, {
+                method: 'PUT',
+                body: JSON.stringify(datosEdicion),
+            })
+            setUsuarioEditando(null)
+            await cargarUsuarios()
+        } catch (error) {
+            alert(error.message)
+        }
+    }
+
     return (
         <div className='dashboard-page'>
             <div className="container py-5">
@@ -128,6 +150,33 @@ export function UsuariosPage() {
                     </form>
                 )}
 
+                {usuarioEditando !== null && (
+                    <form onSubmit={guardarEdicion} className="card card-body mb-4">
+                        <h3 className="h5">Editar usuario</h3>
+                        <input
+                            className="form-control mb-2"
+                            placeholder="Nombre"
+                            value={datosEdicion.nombre}
+                            onChange={(e) => setDatosEdicion({ ...datosEdicion, nombre: e.target.value })}
+                            required
+                        />
+                        <input
+                            className="form-control mb-3"
+                            type="email"
+                            placeholder="Correo"
+                            value={datosEdicion.email}
+                            onChange={(e) => setDatosEdicion({ ...datosEdicion, email: e.target.value })}
+                            required
+                        />
+                        <div className="d-flex gap-2">
+                            <button className="btn btn-success" type="submit">Guardar cambios</button>
+                            <button className="btn btn-outline-secondary" type="button" onClick={() => setUsuarioEditando(null)}>
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                )}
+
                 <div className="table-responsive">
                     <table className="table table-striped align-middle">
                         <thead>
@@ -149,14 +198,22 @@ export function UsuariosPage() {
                                     <td>{usuario.estado}</td>
 
                                     <td>
-                                        {usuario.rol !== 'ADMIN' && (
+                                        <button className="btn btn-sm btn-outline-primary me-2" onClick={() => editarUsuario(usuario)}>
+                                            Editar
+                                        </button>
+                                        {usuario.estado === 'INACTIVO' ? (
                                             <button
-                                                className="btn btn-sm btn-primary"
-                                                onClick={() =>
-                                                    cambiarRol(usuario.id, 'ADMIN')
-                                                }
+                                                className="btn btn-sm btn-outline-success"
+                                                onClick={() => actualizarEstado(usuario.id, 'ACTIVO')}
                                             >
-                                                Hacer ADMIN
+                                                Activar
+                                            </button>
+                                        ) : (
+                                            <button
+                                                className="btn btn-sm btn-outline-danger"
+                                                onClick={() => actualizarEstado(usuario.id, 'INACTIVO')}
+                                            >
+                                                Desactivar
                                             </button>
                                         )}
                                     </td>
