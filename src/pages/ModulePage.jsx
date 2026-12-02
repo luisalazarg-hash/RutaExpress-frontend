@@ -102,7 +102,7 @@ export const ModulePage = ({ title, description }) => {
   const isCatalog = title === 'Catálogo'
   const isEditable = Boolean(fields)
   const isCreatable = isEditable && !isReportes
-  const isDeletable = isEditable && !isReportes
+  const isDeletable = isEditable
 
   const request = useCallback(
     (path, options) => {
