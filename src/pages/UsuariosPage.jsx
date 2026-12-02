@@ -101,7 +101,7 @@ export function UsuariosPage() {
         try {
             const account = instance.getActiveAccount() ?? accounts[0]
             await createApiClient(instance, account)(`/api/usuarios/${usuarioEditando}`, {
-                method: 'PUT',
+                method: 'PATCH',
                 body: JSON.stringify(datosEdicion),
             })
             setUsuarioEditando(null)

@@ -101,7 +101,7 @@ export const ModulePage = ({ title, description }) => {
   const isShipments = title === 'Envíos'
   const isCatalog = title === 'Catálogo'
   const isEditable = Boolean(fields)
-  const isCreatable = isEditable && !isReportes
+  const isCreatable = isEditable
   const isDeletable = isEditable
 
   const request = useCallback(
@@ -191,7 +191,7 @@ export const ModulePage = ({ title, description }) => {
       }
 
       const path = editingId ? `${module.path}/${editingId}` : module.path
-      const method = editingId ? 'PUT' : 'POST'
+      const method = editingId ? 'PATCH' : 'POST'
       await request(path, { method, body: JSON.stringify(body) })
       closeForm()
       await loadRecords()
@@ -245,7 +245,13 @@ export const ModulePage = ({ title, description }) => {
             </div>
             {isCreatable && (
               <button className="btn btn-primary" type="button" onClick={openCreateForm}>
-                Crear {title === 'Envíos' ? 'envío' : title === 'Notificaciones' ? 'notificación' : 'producto'}
+                Crear {title === 'Envíos'
+                  ? 'envío'
+                  : title === 'Notificaciones'
+                    ? 'notificación'
+                    : isReportes
+                      ? 'reporte'
+                      : 'producto'}
               </button>
             )}
           </div>
